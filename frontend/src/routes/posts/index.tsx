@@ -11,6 +11,9 @@ export const Route = createFileRoute("/posts/")({
 function PostsPage() {
   const { data: posts } = useSuspenseQuery(getPostsQueryOptions());
 
+  // Zeigen 2:
+  // - Full-Reload /posts liefert HTML
+  // - **und** Query Cache ist befüllt (Query Devtools!)
   const now = new Date();
   console.log(
     "[PostsPage] render —",

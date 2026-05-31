@@ -7,6 +7,10 @@ export const Route = createFileRoute("/")({
 });
 
 function LandingPage() {
+  // Zeigen 1:
+  // - Fertiges HTML LandingPage im Browser
+  // - Logging HeroSection in Server UND Browser
+  // - Hydration lief
   return (
     <div>
       <HeroSection />
