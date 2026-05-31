@@ -6,6 +6,7 @@ import { Suspense } from "react";
 // import { OfferForm } from "#/components/OfferForm";
 import { InterestedBox } from "#/components/InterestedBox";
 import { OfferForm } from "#/components/OfferForm.tsx";
+import { OffersList } from "#/components/OffersList.tsx";
 import { PostDetailLoadingIndicator } from "#/components/PostDetailLoadingIndicator";
 import { getPostQueryOptions } from "#/lib/queryOptions";
 
@@ -35,6 +36,11 @@ type PostDetailProps = {
   postId: string;
 };
 
+// Zeigen:
+// 🔎 Wasserfall:
+//    1. PostDetailCard RSC
+//    2. Dann OffersList
+
 function PostDetail({ postId }: PostDetailProps) {
   // Zeigen:
   // 🔎 data liefert jetzt:
@@ -59,6 +65,7 @@ function PostDetail({ postId }: PostDetailProps) {
       <CompositeComponent src={data.postCard}>
         <InterestedBox postId={postId} interested={data.interested} />
       </CompositeComponent>
+      <OffersList postId={postId} />
       <OfferForm postId={postId} />
     </>
   );

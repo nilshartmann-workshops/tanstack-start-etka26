@@ -31,7 +31,11 @@ type PostDetailSlots = { children?: React.ReactNode };
 const getPostServerFn = createServerFn()
   .inputValidator(z.string())
   .handler(async ({ data }) => {
-    const res = await fetch(`${BASE_URL}/api/posts/${data}?slow=0`);
+    // Zeigen Request-Dauer:
+    // 🔎 PostDetailCard 1000 ms
+    // ➕ OffersList 2000ms
+    // 3 Sekunden bis wir das sehen
+    const res = await fetch(`${BASE_URL}/api/posts/${data}?slow=1000`);
     const body = await res.json();
     const post = PostSchema.parse(body);
     // 🔎 Schon gesehen im vorherigen Beispiel:
@@ -67,7 +71,9 @@ export const getOffersByPostIdQueryOptions = (postId: string) =>
   queryOptions({
     queryKey: ["offers", "list", postId],
     async queryFn() {
-      const res = await fetch(`${BASE_URL}/api/posts/${postId}/offers?slow=0`);
+      const res = await fetch(
+        `${BASE_URL}/api/posts/${postId}/offers?slow=2000`,
+      );
       const body = await res.json();
       return OfferSchema.array().parse(body);
     },
