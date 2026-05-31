@@ -1,9 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { CompositeComponent } from "@tanstack/react-start/rsc";
 import { Suspense } from "react";
 
-import { OfferForm } from "#/components/OfferForm.tsx";
 // import { OfferForm } from "#/components/OfferForm";
+import { InterestedBox } from "#/components/InterestedBox";
+import { OfferForm } from "#/components/OfferForm.tsx";
 import { PostDetailLoadingIndicator } from "#/components/PostDetailLoadingIndicator";
 import { getPostQueryOptions } from "#/lib/queryOptions";
 
@@ -34,6 +36,10 @@ type PostDetailProps = {
 };
 
 function PostDetail({ postId }: PostDetailProps) {
+  // Zeigen:
+  // 🔎 data liefert jetzt:
+  //  - RSC (wie bisher, aber mit children-"Slot")
+  //  - DATEN für die InterestedBox-Komponente 🤯
   const { data } = useSuspenseQuery(getPostQueryOptions(postId));
 
   return (
@@ -43,8 +49,16 @@ function PostDetail({ postId }: PostDetailProps) {
       🔎 RSC-"Daten" können überall positioniert werden
       Hier: nur die PostDetailCard (wegen Markdown)
       aber NICHT OfferForm (sinnlos, eh Client)
+
+      Wir können hier "alles" verwenden:
+      🔎 data.postCard => gerenderte RSC
+      🔎 data.interested => "normale" Daten vom Server
+           für unsere Client-Komponente
+      🔎 postId => normales Property von PostDetail
        */}
-      {data}
+      <CompositeComponent src={data.postCard}>
+        <InterestedBox postId={postId} interested={data.interested} />
+      </CompositeComponent>
       <OfferForm postId={postId} />
     </>
   );

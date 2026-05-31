@@ -13,9 +13,20 @@ function formatDate(iso: string) {
 
 type PostDetailCardProps = {
   post: Post;
+  // children: Slot für Client-Komponente
+  children?: React.ReactNode;
 };
 
-export function PostDetailCard({ post }: PostDetailCardProps) {
+// Zeigen:
+// 🔎 Wir nur auf dem Server gerendert (RSC),
+// - hat aber Slot für Komponente, die
+//   AUF DEM CLIENT eingesetzt wird (children)
+export function PostDetailCard({ post, children }: PostDetailCardProps) {
+  const now = new Date();
+  console.log(
+    "[PostDetailCard] render —",
+    `${now.toLocaleTimeString("de-DE", { hour12: false })}.${String(now.getMilliseconds()).padStart(3, "0")}`,
+  );
   const cat = getCategoryConfig(post.category);
 
   return (
@@ -43,11 +54,7 @@ export function PostDetailCard({ post }: PostDetailCardProps) {
           <InfoGridItem icon="🐾" label="Tier/Pflanze" value={post.animal} />
         </div>
 
-        <div className="interested-box">
-          <div className="interested-box-title">
-            🤝 {post.interested} interessiert
-          </div>
-        </div>
+        {children}
       </div>
     </div>
   );

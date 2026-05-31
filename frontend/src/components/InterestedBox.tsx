@@ -23,6 +23,10 @@ export function InterestedBox({ postId, interested }: InterestedBoxProps) {
     mutationFn: () => incrementInterested(postId),
     onSuccess: (_data, _vars, _result, context) => {
       return context.client.invalidateQueries({
+        // Zeigen:
+        // ⏭️ "Ich bin interessiert"-Button klicken =>
+        // 🔎 hier wird jetzt die RSC im Cache invalidiert
+        // (nicht mehr die Daten)!
         queryKey: getPostQueryOptions(postId).queryKey,
       });
     },

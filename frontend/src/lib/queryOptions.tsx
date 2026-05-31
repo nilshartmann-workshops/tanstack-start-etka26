@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
-import { renderServerComponent } from "@tanstack/react-start/rsc";
+import { createCompositeComponent } from "@tanstack/react-start/rsc";
 import { z } from "zod";
 
 import { PostDetailCard } from "#/components/PostDetailCard";
@@ -18,11 +18,16 @@ export const getPostsQueryOptions = () =>
     },
   });
 
+type PostDetailSlots = { children?: React.ReactNode };
+
 // Zeigen:
 // 🔎 Network-Tab → kein /api/posts/:id-Call mehr,
 // stattdessen _server-Endpoint
 // ⚠️ Achtung! Wenn initial Request, kommt die Seite
 // fertig SSR'ed vom Server => kein _server-Endpoint call
+
+// Aha: aus renderServerComponent wird createCompositeComponent — die Karte bekommt
+// ein {children}-Loch, das der Client mit der interaktiven InterestedBox füllt.
 const getPostServerFn = createServerFn()
   .inputValidator(z.string())
   .handler(async ({ data }) => {
@@ -32,7 +37,20 @@ const getPostServerFn = createServerFn()
     // 🔎 Schon gesehen im vorherigen Beispiel:
     // Request liefert keine "Daten", sondern
     // RSC-Flight-Payload (encodiert in TanStack Start)
-    return renderServerComponent(<PostDetailCard post={post} />);
+
+    // Server-Shell: rendert die Karte, lässt {children} als Client-Slot offen.
+    // (Im Handler definiert, weil sie den geladenen `post` per Closure braucht —
+    //  createCompositeComponent reicht ihr nur die Slot-Props, nicht die Daten.)
+    function PostCardShell({ children }: PostDetailSlots) {
+      return <PostDetailCard post={post}>{children}</PostDetailCard>;
+    }
+
+    const postCard = await createCompositeComponent(PostCardShell);
+
+    // 🔎 Zeigen:
+    // hier kommt nicht nur RSC, sondern RSC Payload
+    // UND Daten für Client-Komponente zurück
+    return { interested: post.interested, postCard };
   });
 
 export const getPostQueryOptions = (postId: string) =>
