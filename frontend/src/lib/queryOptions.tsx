@@ -1,4 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 
 import { OfferSchema, PostSchema } from "#/types.ts";
 
@@ -14,14 +16,25 @@ export const getPostsQueryOptions = () =>
     },
   });
 
+// Zeigen:
+// 🔎 Network-Tab → kein /api/posts/:id-Call mehr,
+// stattdessen _server-Endpoint
+// ⚠️ Achtung! Wenn initial Request, kommt die Seite
+// fertig SSR'ed vom Server => kein _server-Endpoint call
+const getPostServerFn = createServerFn()
+  .inputValidator(z.string())
+  .handler(async ({ data }) => {
+    const res = await fetch(`${BASE_URL}/api/posts/${data}?slow=0`);
+    const body = await res.json();
+    const post = PostSchema.parse(body);
+    return post;
+  });
+
 export const getPostQueryOptions = (postId: string) =>
   queryOptions({
     queryKey: ["posts", "detail", postId],
     async queryFn() {
-      const res = await fetch(`${BASE_URL}/api/posts/${postId}?slow=0`);
-      const body = await res.json();
-      const post = PostSchema.parse(body);
-      return post;
+      return getPostServerFn({ data: postId });
     },
   });
 
