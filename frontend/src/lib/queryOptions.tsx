@@ -1,7 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
+import { renderServerComponent } from "@tanstack/react-start/rsc";
 import { z } from "zod";
 
+import { PostDetailCard } from "#/components/PostDetailCard";
 import { OfferSchema, PostSchema } from "#/types.ts";
 
 const BASE_URL = "http://localhost:7400";
@@ -27,7 +29,10 @@ const getPostServerFn = createServerFn()
     const res = await fetch(`${BASE_URL}/api/posts/${data}?slow=0`);
     const body = await res.json();
     const post = PostSchema.parse(body);
-    return post;
+    // 🔎 Schon gesehen im vorherigen Beispiel:
+    // Request liefert keine "Daten", sondern
+    // RSC-Flight-Payload (encodiert in TanStack Start)
+    return renderServerComponent(<PostDetailCard post={post} />);
   });
 
 export const getPostQueryOptions = (postId: string) =>
@@ -36,6 +41,8 @@ export const getPostQueryOptions = (postId: string) =>
     async queryFn() {
       return getPostServerFn({ data: postId });
     },
+    // RSC-Werte im Query-Cache: structural sharing aus
+    structuralSharing: false,
   });
 
 export const getOffersByPostIdQueryOptions = (postId: string) =>

@@ -2,9 +2,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Suspense } from "react";
 
+import { OfferForm } from "#/components/OfferForm.tsx";
 // import { OfferForm } from "#/components/OfferForm";
-// import { OffersList } from "#/components/OffersList";
-import { PostDetailCard } from "#/components/PostDetailCard";
 import { PostDetailLoadingIndicator } from "#/components/PostDetailLoadingIndicator";
 import { getPostQueryOptions } from "#/lib/queryOptions";
 
@@ -39,9 +38,14 @@ function PostDetail({ postId }: PostDetailProps) {
 
   return (
     <>
-      <PostDetailCard post={data} />
-      {/* <OffersList postId={postId} /> */}
-      {/* <OfferForm postId={postId} /> */}
+      {/*
+      Zeigen:
+      🔎 RSC-"Daten" können überall positioniert werden
+      Hier: nur die PostDetailCard (wegen Markdown)
+      aber NICHT OfferForm (sinnlos, eh Client)
+       */}
+      {data}
+      <OfferForm postId={postId} />
     </>
   );
 }
