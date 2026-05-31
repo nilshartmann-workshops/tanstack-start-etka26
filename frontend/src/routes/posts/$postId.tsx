@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { InterestedBox } from "#/components/InterestedBox";
 import { OfferForm } from "#/components/OfferForm.tsx";
 import { OffersList } from "#/components/OffersList.tsx";
+import { OffersLoadingState } from "#/components/OffersLoadingState.tsx";
 import { PostDetailLoadingIndicator } from "#/components/PostDetailLoadingIndicator";
 import { getPostQueryOptions } from "#/lib/queryOptions";
 
@@ -65,7 +66,16 @@ function PostDetail({ postId }: PostDetailProps) {
       <CompositeComponent src={data.postCard}>
         <InterestedBox postId={postId} interested={data.interested} />
       </CompositeComponent>
-      <OffersList postId={postId} />
+
+      {/*
+      Zeigen:
+      🔎 NICHT warten auf Offerslist
+         1. Darstellung "schon" nach 1000ms
+      */}
+
+      <Suspense fallback={<OffersLoadingState />}>
+        <OffersList postId={postId} />
+      </Suspense>
       <OfferForm postId={postId} />
     </>
   );
