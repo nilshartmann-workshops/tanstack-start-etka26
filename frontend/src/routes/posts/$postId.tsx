@@ -9,10 +9,31 @@ import { OfferForm } from "#/components/OfferForm.tsx";
 import { OffersList } from "#/components/OffersList.tsx";
 import { OffersLoadingState } from "#/components/OffersLoadingState.tsx";
 import { PostDetailLoadingIndicator } from "#/components/PostDetailLoadingIndicator";
-import { getPostQueryOptions } from "#/lib/queryOptions";
+import {
+  getOffersByPostIdQueryOptions,
+  getPostQueryOptions,
+} from "#/lib/queryOptions";
 
 export const Route = createFileRoute("/posts/$postId")({
   component: PostDetailPage,
+  // Zeigen:
+  // 🔎 Beide Queries starten parallel AUF DEM SERVER
+  // 🔎 Daten/RSC landet im Cache
+  // 🔎 Zugriff beim weiteren Rendern aus dem Cache
+  // 🔎 komplett Transparent für die Komponenten
+  async loader({ context, params }) {
+    // Offers starten, aber NICHT awaiten -> läuft parallel im Hintergrund
+    context.queryClient.ensureQueryData(
+      getOffersByPostIdQueryOptions(params.postId),
+    );
+    // 🔎 Auf PostCardDetail wird gewartet
+    //    => erst dann soll HTML erzeugt werden
+    // 🔎 Gesamt Dauer jetzt "nur" noch 2 Sekunden
+    //    (Zeit längster Request)
+    return context.queryClient.ensureQueryData(
+      getPostQueryOptions(params.postId),
+    );
+  },
 });
 
 function PostDetailPage() {
@@ -66,7 +87,6 @@ function PostDetail({ postId }: PostDetailProps) {
       <CompositeComponent src={data.postCard}>
         <InterestedBox postId={postId} interested={data.interested} />
       </CompositeComponent>
-
       {/*
       Zeigen:
       🔎 NICHT warten auf Offerslist
