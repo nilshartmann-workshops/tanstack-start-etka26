@@ -32,6 +32,10 @@ export function PostCard({ post }: PostCardProps) {
 
       <h3 className="post-card-title">
         <Link
+          // Zeigen:
+          // 🔎 RSC von PostCardDetail wird bei hover geladen
+          //    -> Netzwerk-Tab
+          preload={"intent"}
           to="/posts/$postId"
           params={{ postId: post.id }}
           className="inline-block bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat transition-[transform,background-size,letter-spacing] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.015] hover:bg-[length:100%_2px] hover:tracking-[0.01em]"
