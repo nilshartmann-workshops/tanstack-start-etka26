@@ -1,0 +1,3 @@
+- Slowdown für "Ich bin interessiert"-Button auf Gesuche-Liste-Seite
+- **Kein** Slowdown für Offers
+- Offers-Liste und Offers Editor einbauen
